@@ -6,7 +6,7 @@
     <title>Kelime Dostu - Çocuklar İçin İngilizce</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Firebase SDK (Compat for single-file ease) -->
+    <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <style>
@@ -90,7 +90,7 @@
             <div class="perspective w-full h-80 sm:h-96 cursor-pointer" onclick="flipCard()">
                 <div id="flashcard-inner" class="card-inner relative w-full h-full">
                     
-                    <!-- ÖN YÜZ (İngilizce + Görsel) -->
+                    <!-- ÖN YÜZ (Sadece İngilizce Kelime + Ses Butonu) -->
                     <div class="card-front absolute w-full h-full bg-white rounded-3xl shadow-xl border-4 border-indigo-100 p-6 flex flex-col items-center justify-between">
                         <div class="w-full flex justify-between items-center">
                             <span id="repeat-badge" class="hidden bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🔁 Tekrar Sorusu</span>
@@ -100,11 +100,10 @@
                         </div>
 
                         <div class="flex flex-col items-center text-center my-auto">
-                            <div id="card-emoji" class="text-7xl sm:text-8xl mb-3">🍎</div>
-                            <h3 id="card-en" class="text-3xl sm:text-4xl font-black text-slate-800 tracking-wide">Apple</h3>
+                            <h3 id="card-en" class="text-4xl sm:text-5xl font-black text-slate-800 tracking-wide">Apple</h3>
                         </div>
 
-                        <p class="text-xs font-bold text-slate-400">Anlamını görmek için karta dokun 👆</p>
+                        <p class="text-xs font-bold text-slate-400">Anlamını ve resmini görmek için karta dokun 👆</p>
                     </div>
 
                     <!-- ARKA YÜZ (Türkçe Anlam + Görsel + Ses) -->
@@ -116,7 +115,7 @@
                         </div>
 
                         <div class="flex flex-col items-center text-center my-auto">
-                            <div id="card-emoji-back" class="text-6xl mb-3">🍎</div>
+                            <div id="card-emoji-back" class="text-7xl sm:text-8xl mb-3">🍎</div>
                             <h3 id="card-tr" class="text-3xl sm:text-4xl font-black tracking-wide">Elma</h3>
                             <p id="card-en-sub" class="text-indigo-200 font-bold mt-2 text-lg">Apple</p>
                         </div>
@@ -150,7 +149,7 @@
             <!-- Fotoğraf / PDF Yükleme Kartı -->
             <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 space-y-4">
                 <h3 class="font-extrabold text-lg text-indigo-700">📸 Fotoğraf veya PDF'ten Kelime Yükle</h3>
-                <p class="text-sm text-slate-600">İki sütunlu kelime listesi fotoğrafı veya PDF seçin. Eksik Türkçe anlamları ve 6 yaş görsellerini yapay zeka otomatik tamamlar, 10'lu paketlere böler.</p>
+                <p class="text-sm text-slate-600">İki sütunlu kelime listesi fotoğrafı veya PDF seçin. Eksik Türkçe anlamları ve görselleri yapay zeka otomatik tamamlar, 10'lu paketlere böler.</p>
                 
                 <input type="text" id="list-title" placeholder="Paket Başlığı (Örn: 3. Ünite Hayvanlar)" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold">
                 
@@ -253,7 +252,6 @@
                 document.getElementById('sync-badge').textContent = '☁️ Bulut Aktif';
                 document.getElementById('sync-badge').className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
                 
-                // Buluttan canlı dinle
                 db.collection('word_app').doc('shared_data').onSnapshot((doc) => {
                     if (doc.exists && doc.data().packages) {
                         appData.packages = doc.data().packages;
@@ -346,10 +344,10 @@
             const word = studyQueue[currentIndex];
             const isAge6 = currentProfile === 'age6';
 
-            // 6 yaş için büyük emoji, 9 yaş için daha sade görünüm
-            document.getElementById('card-emoji').textContent = word.emoji || '📘';
-            document.getElementById('card-emoji').className = isAge6 ? 'text-8xl mb-3' : 'text-5xl mb-3 opacity-80';
-            document.getElementById('card-emoji-back').textContent = word.emoji || '📘';
+            // Arka yüz görseli (6 yaş için daha büyük)
+            const backEmoji = document.getElementById('card-emoji-back');
+            backEmoji.textContent = word.emoji || '📘';
+            backEmoji.className = isAge6 ? 'text-8xl mb-3' : 'text-6xl mb-3 opacity-90';
 
             document.getElementById('card-en').textContent = word.en;
             document.getElementById('card-tr').textContent = word.tr;
@@ -374,7 +372,6 @@
             const inner = document.getElementById('flashcard-inner');
             if (isFlipped) {
                 inner.classList.add('card-flipped');
-                // 6 yaş okumayı yeni öğrendiği için arka yüz açılınca Türkçesini de sesli okur
                 if (currentProfile === 'age6') speakCurrent('tr');
             } else {
                 inner.classList.remove('card-flipped');
@@ -384,7 +381,6 @@
         function handleAnswer(known) {
             const currentWord = studyQueue[currentIndex];
             if (!known) {
-                // Bilemediyse kuyruğun sonuna tekrar ekle
                 studyQueue.push({ ...currentWord, isRepeat: true });
             }
             currentIndex++;
@@ -392,7 +388,6 @@
         }
 
         function finishPackage() {
-            // Aralıklı tekrar süresini hesapla (1. seviye: 1 gün, 2. seviye: 3 gün, 3. seviye: 7 gün)
             if (!activePackage.progress) activePackage.progress = { age6: { level: 0, nextReview: 0 }, age9: { level: 0, nextReview: 0 } };
             const prog = activePackage.progress[currentProfile];
             prog.level += 1;
@@ -411,7 +406,7 @@
             const word = studyQueue[currentIndex];
             const utterance = new SpeechSynthesisUtterance(lang === 'en' ? word.en : word.tr);
             utterance.lang = lang === 'en' ? 'en-US' : 'tr-TR';
-            utterance.rate = currentProfile === 'age6' ? 0.85 : 0.95; // 6 yaş için biraz daha yavaş ve anlaşılır
+            utterance.rate = currentProfile === 'age6' ? 0.85 : 0.95;
             window.speechSynthesis.speak(utterance);
         }
 
@@ -468,7 +463,6 @@
                 rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
                 const allWords = JSON.parse(rawText);
 
-                // 10'ar kelimelik paketlere böl
                 const baseTitle = document.getElementById('list-title').value.trim() || 'Yeni Kelime Listesi';
                 let createdCount = 0;
 
